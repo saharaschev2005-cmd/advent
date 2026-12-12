@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Адвент-календарь</title>
+  <meta name="claude:search" content="Адвент-календарь на русском языке в виде мозаики из 25 плиток разного размера. Сначала все окна тёмные, а при открытии вспыхивают яркими узорами с щелкунчиками, голубями, омелой и звёздами. Карточка с заданием оформлена в стиле плитки и содержит нарисованную иконку дня: свеча, варежка, ёлка, звезда и другие. Внутри идея дня, а иногда подарок с промокодом.">
+  <meta name="description" content="Адвент-календарь в виде яркой мозаики: 25 окон, в каждом идея на день, а иногда и подарок.">
+  <meta name="theme-color" content="#0b3a52">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎄%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Rubik:wght@800&family=Titan+One&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --bg: #0b3a52;
+  --teal: #0f4a63;
+  --ink: #0a2f42;
+  --pink: #e88ba2;
+  --red: #cf2e2e;
+  --green: #2f5d2a;
+  --gold: #d9b85c;
+  --cream: #fbf6ea;
+  --muted: #a9c2d0;
+  --head: "Rubik", "Arial Black", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --num: "Titan One", "Arial Black", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--cream);
+  font: 1.0625rem/1.55 var(--body);
+}
+
+.top { max-width: 40rem; margin: 0 auto; padding: 2.5rem 1.25rem 1rem; text-align: center; }
+
+h1 {
+  margin: 0 0 .6rem;
+  font: 800 clamp(2rem, 7vw, 3.25rem)/1.1 var(--head);
+  color: var(--cream);
+  text-shadow: .06em .06em 0 var(--red);
+}
+.lead { margin: 0 auto .8rem; max-width: 32rem; color: var(--muted); }
+.status {
+  display: inline-block;
+  margin: 0;
+  padding: .3rem .9rem;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: .95rem;
+}
+
+main { padding: .5rem 0 1rem; }
+
+/* ---------- мозаика ---------- */
+
+.board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  gap: 1.6%;
+  aspect-ratio: 4 / 5;
+  width: min(calc(100% - 1rem), 42rem);
+  margin: 0 auto;
+  padding: 2.7%;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: .3rem;
+  border: 0;
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: var(--c1);
+  box-shadow: inset 0 0 0 .18rem rgba(10, 47, 66, .55);
+  transition: transform .15s ease;
+}
+.tile:hover { transform: translateY(-3px) rotate(-.5deg); z-index: 2; }
+.tile:focus-visible { outline: .22rem solid var(--gold); outline-offset: .15rem; z-index: 3; }
+
+.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.num {
+  position: relative;
+  z-index: 3;
+  padding: .15em .2em;
+  font: 400 clamp(1.3rem, 10.5cqw, 3.6rem)/1 var(--num);
+  color: var(--nf);
+  -webkit-text-stroke: .13em var(--ns);
+  paint-order: stroke fill;
+  text-shadow: .06em .07em 0 var(--ink);
+  transition: color .5s;
+}
+
+/* закрытое окно тёмное, открытое показывает свои цвета */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(8, 34, 48, .9);
+  transition: opacity .5s;
+  pointer-events: none;
+}
+.tile.opened::after { opacity: 0; }
+.tile:not(.opened):hover::after { opacity: .7; }
+.tile:not(.opened) .num { color: #5f8498; -webkit-text-stroke-color: var(--ink); text-shadow: none; }
+
+/* узоры */
+.p-stripes { background: repeating-linear-gradient(45deg, var(--c1) 0 .9rem, var(--c2) .9rem 1.8rem); }
+.p-argyle {
+  background-color: var(--c1);
+  background-image:
+    linear-gradient(45deg, var(--c2) 25%, transparent 25% 75%, var(--c2) 75%),
+    linear-gradient(-45deg, var(--c2) 25%, transparent 25% 75%, var(--c2) 75%);
+  background-size: 2rem 2rem;
+}
+.p-scales {
+  background-color: var(--c1);
+  background-image: radial-gradient(circle at 50% 0, transparent 55%, var(--c2) 56% 64%, transparent 65%);
+  background-size: 1.8rem 1.1rem;
+}
+.p-waves { background: repeating-radial-gradient(circle at 50% 180%, var(--c1) 0 .6rem, var(--c2) .6rem 1.2rem); }
+.p-zig {
+  background:
+    linear-gradient(135deg, var(--c2) 25%, transparent 25%) -.9rem 0,
+    linear-gradient(225deg, var(--c2) 25%, transparent 25%) -.9rem 0,
+    var(--c1);
+  background-size: 1.8rem 1.8rem;
+}
+.p-rays { background: repeating-conic-gradient(var(--c1) 0 15deg, var(--c2) 15deg 30deg); }
+.p-dots {
+  background-color: var(--c1);
+  background-image: radial-gradient(circle, #fff 1.2px, transparent 2px);
+  background-size: 1.5rem 1.5rem;
+}
+.tile.p-sq::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  background: var(--c2);
+  box-shadow: 0 0 0 .3rem var(--cream), inset 0 0 0 .45rem var(--c1);
+}
+
+.hint { min-height: 1.6em; margin: .5rem 0 0; text-align: center; color: var(--gold); font-weight: 600; }
+
+/* ---------- подвал ---------- */
+
+.bottom { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.5rem; padding: .5rem 1.25rem 2.5rem; }
+.copy { flex-basis: 100%; margin: 1.25rem 0 0; text-align: center; color: var(--muted); font-size: .85rem; }
+.link {
+  background: none;
+  border: 0;
+  padding: .25rem;
+  color: var(--muted);
+  font: inherit;
+  font-size: .9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link:hover { color: var(--cream); }
+.link:focus-visible, .close:focus-visible, .code:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* ---------- карточка с заданием: тот же стиль, что у плиток ---------- */
+
+dialog { width: min(92vw, 26rem); padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
+dialog::backdrop { background: rgba(5, 24, 34, .85); }
+dialog[open] { animation: pop .28s ease; }
+@keyframes pop { from { transform: scale(.9) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.card {
+  position: relative;
+  padding: 1rem;
+  background-color: var(--c1, var(--pink));
+  border: .35rem solid var(--ink);
+  box-shadow: 0 0 0 .25rem var(--cream), 0 20px 50px rgba(0, 0, 0, .55);
+  text-align: center;
+}
+.big-num {
+  margin: 0 0 .6rem;
+  font: 400 3.6rem/1 var(--num);
+  color: var(--nf, #fff);
+  -webkit-text-stroke: .13em var(--ns, #fff);
+  paint-order: stroke fill;
+  text-shadow: .06em .07em 0 var(--ink);
+}
+.inner { padding: 1.25rem 1.1rem 1.1rem; background: var(--cream); border: .2rem solid var(--ink); }
+.inner .emoji { font-size: 3.25rem; line-height: 1; margin-bottom: .5rem; }
+.icon { display: block; width: 5.5rem; height: 5.5rem; margin: 0 auto; }
+.inner h2 { margin: 0 0 .5rem; font: 800 1.5rem/1.15 var(--head); color: var(--red); }
+.inner p { margin: 0 auto; max-width: 32ch; }
+
+.gift {
+  margin: 1rem 0 0;
+  padding: .45rem;
+  border: .2rem solid var(--ink);
+  background: repeating-linear-gradient(45deg, var(--pink) 0 .7rem, #fff 0 1.4rem);
+}
+.gift[hidden] { display: none; }
+.gift-in { padding: .6rem .7rem; background: var(--cream); }
+.inner .gift p { max-width: none; font-size: 1rem; }
+.inner .gift .gift-title { margin-bottom: .2rem; font: 800 1.1rem var(--head); color: var(--red); }
+.code {
+  margin-top: .5rem;
+  padding: .35rem .9rem;
+  border: .15rem solid var(--ink);
+  background: var(--gold);
+  color: var(--ink);
+  font: 700 1.05rem "Courier New", monospace;
+  letter-spacing: .08em;
+  box-shadow: .15rem .15rem 0 var(--ink);
+  cursor: pointer;
+}
+.code:hover { background: #ecd07e; }
+
+.close {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  z-index: 2;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: .18rem solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.close:hover { background: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <header class="top">
+    <h1 id="title">Адвент-календарь</h1>
+    <p class="lead" id="subtitle"></p>
+    <p class="status" id="status"></p>
+  </header>
+
+  <main>
+    <div class="board" id="board" role="group" aria-label="Окна календаря"></div>
+    <p class="hint" id="hint" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="bottom">
+    <button type="button" class="link" id="open-all">Открыть все окна</button>
+    <button type="button" class="link" id="reset">Закрыть все окна</button>
+    <p class="copy">&copy; Raschevsky 2026</p>
+  </footer>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="card" id="card">
+      <button type="button" class="close" id="modal-close" aria-label="Закрыть">×</button>
+      <p class="big-num" id="modal-num" aria-hidden="true"></p>
+      <div class="inner">
+        <div class="emoji" id="modal-emoji" aria-hidden="true"></div>
+        <h2 id="modal-title"></h2>
+        <p id="modal-text"></p>
+        <div class="gift" id="modal-gift" hidden>
+          <div class="gift-in">
+            <p class="gift-title">🎁 Подарок</p>
+            <p id="gift-desc"></p>
+            <button type="button" class="code" id="gift-code" title="Нажми, чтобы скопировать"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+/*
+  Здесь всё содержимое календаря. Меняй тексты, эмодзи и заголовки как хочешь —
+  ничего больше править не нужно. Порядок в списке = номер дня (1–24).
+*/
+/*
+  Подарки: в некоторые дни есть поле gift. Сейчас там заглушки: впиши настоящий
+  магазин, описание и промокод. Чтобы убрать подарок, удали поле gift у этого дня.
+  Чтобы добавить, скопируй gift в любой другой день.
+*/
+window.CALENDAR = {
+  title: "Адвент-календарь",
+  subtitle: "25 тёмных окон. Открой любое, и оно вспыхнет красками: внутри идея на день, а иногда ещё и подарок.",
+  days: [
+    { emoji: "🕯️", title: "Первая свеча", text: "Зажги свечу или гирлянду и выключи верхний свет. Пусть вечер будет тёплым." },
+    { emoji: "🍪", title: "Печенье с корицей", text: "Испеки имбирное печенье или хотя бы купи его — главное, чтобы дом пах праздником." },
+    { emoji: "💌", title: "Открытка", text: "Напиши короткую открытку человеку, которому давно не писал. Трёх тёплых предложений достаточно.", gift: { shop: "Название магазина", desc: "Скидка 10% на любой заказ", code: "ПРОМОКОД" } },
+    { emoji: "🎶", title: "Плейлист", text: "Собери музыку для декабрьских вечеров: десять треков, которые не надоедают." },
+    { emoji: "❄️", title: "Прогулка", text: "Выйди на улицу хотя бы на двадцать минут и оставь телефон дома. Посмотри, как выглядит город зимой." },
+    { emoji: "🍊", title: "Мандарин", text: "Очисти один мандарин не торопясь. Это самый короткий путь к хорошему настроению.", gift: { shop: "Название магазина", desc: "Бесплатная доставка", code: "ПРОМОКОД" } },
+    { emoji: "📖", title: "Книга на вечер", text: "Выбери книгу и прочитай первые двадцать страниц под тёплым пледом." },
+    { emoji: "🧦", title: "Тёплые носки", text: "Достань самые мягкие носки. Сегодня никому ничего не должно быть." },
+    { emoji: "🎁", title: "Подарок без цены", text: "Придумай подарок, который ничего не стоит: помощь, комплимент или совместный ужин.", gift: { shop: "Название магазина", desc: "Скидка на книги", code: "ПРОМОКОД" } },
+    { emoji: "☕", title: "Горячий напиток", text: "Свари какао или безалкогольный глинтвейн с корицей и апельсином." },
+    { emoji: "🌟", title: "Три хорошие вещи", text: "Запиши три вещи, которые получились в этом году. Даже совсем маленькие." },
+    { emoji: "✂️", title: "Снежинка", text: "Вырежи из бумаги снежинку. Две одинаковые не получатся — в этом и смысл.", gift: { shop: "Название магазина", desc: "Подарок к заказу", code: "ПРОМОКОД" } },
+    { emoji: "📞", title: "Позвони", text: "Позвони родным вместо сообщения. Пять минут разговора ценнее любого смайлика." },
+    { emoji: "🌲", title: "Ёлка", text: "Нарядить можно ёлку, ветку или хотя бы подоконник. Украсить можно всё." },
+    { emoji: "🎬", title: "Киновечер", text: "Пересмотри фильм из детства. Вряд ли он стал хуже.", gift: { shop: "Название магазина", desc: "Скидка на сладости и кофе", code: "ПРОМОКОД" } },
+    { emoji: "🧹", title: "Лишнее — прочь", text: "Выбрось или отдай десять вещей, которые не нужны. Новый год любит свободное место." },
+    { emoji: "🥣", title: "Долгий ужин", text: "Приготовь что-нибудь, что долго томится: суп, рагу или плов. Пусть кухня наполнится запахами." },
+    { emoji: "✍️", title: "Письмо себе", text: "Напиши письмо себе на следующий декабрь. Что хочется, чтобы изменилось?", gift: { shop: "Название магазина", desc: "Скидка на товары для дома", code: "ПРОМОКОД" } },
+    { emoji: "🤝", title: "Доброе дело", text: "Сделай что-нибудь хорошее для незнакомого человека: помоги, отдай, поддержи." },
+    { emoji: "📵", title: "Час без экранов", text: "Целый час без телефона и ленты. Займись чем-нибудь руками." },
+    { emoji: "🌙", title: "Самая длинная ночь", text: "21 декабря — зимнее солнцестояние, самая длинная ночь в году. Дальше день только растёт. Выйди и посмотри на звёзды.", gift: { shop: "Название магазина", desc: "Скидка на цветы", code: "ПРОМОКОД" } },
+    { emoji: "🍽️", title: "Праздничное меню", text: "Составь меню и список покупок заранее. Перед праздником станет спокойнее." },
+    { emoji: "🎀", title: "Упаковка", text: "Красиво упакуй подарки: бумага, ленточка, записка с парой слов." },
+    { emoji: "🎄", title: "Сочельник", text: "Всё готово. Выдохни, поблагодари себя и тех, кто рядом. С праздником!", gift: { shop: "Название магазина", desc: "Большая праздничная скидка", code: "ПРОМОКОД" } },
+    { emoji: "🌟", title: "Рождество", text: "Вот и последнее окно. Пусть в доме будет тепло, за столом шумно, а на душе спокойно. С Рождеством!", gift: { shop: "Название магазина", desc: "Главный подарок календаря", code: "ПРОМОКОД" } }
+  ]
+};
+
+</script>
+  <script>
+/*
+  Иконки для карточек с заданиями, по одной на день (в том же порядке, что и в days.js).
+  Рисуются в квадрате 100×100, обводка и скругления добавляются автоматически.
+  Если для дня иконки нет, в карточке покажется эмодзи из days.js.
+*/
+(function () {
+  var STAR = "M50 3L60 32 85 15 68 40 97 50 68 60 85 85 60 68 50 97 40 68 15 85 32 60 3 50 32 40 15 15 40 32Z";
+  function star(x, y, k, fill) {
+    return '<path vector-effect="non-scaling-stroke" d="' + STAR + '" transform="translate(' + x + " " + y + ") scale(" + k + ')" fill="' + fill + '"/>';
+  }
+  var SNOW = "M50 8V92M14 29L86 71M14 71L86 29M40 18L50 28L60 18M40 82L50 72L60 82M17 40L29 42L25 54M83 60L71 58L75 46M17 60L29 58L25 46M83 40L71 42L75 54";
+
+  window.ICONS = [
+    /* 1 свеча */
+    '<rect x="38" y="44" width="24" height="40" rx="3" fill="#fbf6ea"/><path d="M50 44V37"/><path d="M50 10C61 23 63 34 50 38C37 34 39 23 50 10Z" fill="#d9b85c"/><path d="M50 24C55 29 56 33 50 36C44 33 45 29 50 24Z" fill="#cf2e2e" stroke="none"/><rect x="28" y="82" width="44" height="9" rx="3" fill="#cf2e2e"/>',
+    /* 2 пряничный человечек */
+    '<g fill="#b9742f"><circle cx="50" cy="24" r="14"/><path d="M36 40H64L86 46 82 60 64 56 70 90H54L50 72 46 90H30L36 56 18 60 14 46Z"/></g><g fill="#fbf6ea" stroke="none"><circle cx="45" cy="22" r="2.5"/><circle cx="55" cy="22" r="2.5"/><circle cx="50" cy="52" r="3"/><circle cx="50" cy="63" r="3"/></g><path d="M44 29Q50 34 56 29" fill="none" stroke="#fbf6ea"/>',
+    /* 3 открытка */
+    '<rect x="10" y="26" width="80" height="56" rx="4" fill="#fbf6ea"/><path d="M10 30L50 58L90 30Z" fill="#e88ba2"/><path d="M50 72C40 65 42 57 47 57C49 57 50 59 50 59C50 59 51 57 53 57C58 57 60 65 50 72Z" fill="#cf2e2e"/>',
+    /* 4 музыка */
+    '<path d="M38 22L78 14V30L38 38Z" fill="#cf2e2e"/><path d="M38 38V70M78 30V62" fill="none" stroke-width="5"/><ellipse cx="30" cy="72" rx="12" ry="9" fill="#0f4a63"/><ellipse cx="70" cy="64" rx="12" ry="9" fill="#0f4a63"/>',
+    /* 5 варежка */
+    '<ellipse cx="22" cy="54" rx="8" ry="13" transform="rotate(-25 22 54)" fill="#cf2e2e"/><path d="M28 88V46Q28 20 50 20Q72 20 72 46V88Z" fill="#cf2e2e"/><rect x="26" y="74" width="48" height="15" rx="3" fill="#fbf6ea"/><circle cx="50" cy="44" r="5" fill="#fbf6ea" stroke="none"/><circle cx="50" cy="58" r="5" fill="#fbf6ea" stroke="none"/>',
+    /* 6 мандарин */
+    '<circle cx="50" cy="56" r="34" fill="#e8873a"/><path d="M50 24Q56 8 78 12Q72 30 50 24Z" fill="#2f5d2a"/><path d="M28 48Q32 38 42 35" fill="none" stroke="#fbf6ea" stroke-width="4"/>',
+    /* 7 книга */
+    '<path d="M6 30V84C22 78 38 78 50 86C62 78 78 78 94 84V30" fill="#0f4a63"/><path d="M50 28C38 20 22 20 10 26V78C22 72 38 72 50 80Z" fill="#fbf6ea"/><path d="M50 28C62 20 78 20 90 26V78C78 72 62 72 50 80Z" fill="#fbf6ea"/><g fill="none" stroke="#cf2e2e"><path d="M20 38Q32 36 42 42"/><path d="M20 50Q32 48 42 54"/><path d="M58 42Q68 36 80 38"/><path d="M58 54Q68 48 80 50"/></g>',
+    /* 8 носок */
+    '<path d="M32 10H60V60Q90 60 92 80Q92 90 80 90H44Q32 90 32 78Z" fill="#cf2e2e"/><rect x="30" y="8" width="32" height="13" rx="3" fill="#fbf6ea"/><circle cx="42" cy="78" r="6" fill="#d9b85c"/><circle cx="80" cy="80" r="5" fill="#d9b85c"/>',
+    /* 9 подарок */
+    '<rect x="14" y="40" width="72" height="46" rx="3" fill="#cf2e2e"/><rect x="10" y="28" width="80" height="16" rx="3" fill="#e88ba2"/><rect x="43" y="28" width="14" height="58" fill="#d9b85c"/><path d="M50 28C34 8 18 18 32 28Z M50 28C66 8 82 18 68 28Z" fill="#d9b85c"/>',
+    /* 10 кружка */
+    '<path d="M72 46H80Q92 46 90 58Q88 70 72 68" fill="none" stroke-width="9"/><path d="M72 46H80Q92 46 90 58Q88 70 72 68" fill="none" stroke="#0f4a63" stroke-width="3.5"/><path d="M20 38H72V68Q72 88 46 88Q20 88 20 68Z" fill="#0f4a63"/><path d="M46 76C34 68 36 58 42 58C45 58 46 60 46 60C46 60 47 58 50 58C56 58 58 68 46 76Z" fill="#fbf6ea" stroke="none"/><path d="M34 28Q28 20 36 14Q42 8 36 3M54 28Q48 20 56 14" fill="none"/>',
+    /* 11 три звезды */
+    star(22, 18, 0.56, "#d9b85c") + star(0, 58, 0.32, "#d9b85c") + star(68, 58, 0.32, "#d9b85c"),
+    /* 12 снежинка */
+    '<path d="' + SNOW + '" fill="none" stroke-width="9"/><path d="' + SNOW + '" fill="none" stroke="#0f4a63" stroke-width="4"/><circle cx="50" cy="50" r="7" fill="#d9b85c"/>',
+    /* 13 телефон */
+    '<rect x="26" y="10" width="40" height="80" rx="8" fill="#0f4a63"/><rect x="31" y="20" width="30" height="52" rx="2" fill="#fbf6ea"/><circle cx="46" cy="81" r="3.5" fill="#fbf6ea" stroke="none"/><path d="M46 58C36 51 38 42 43 42C45 42 46 44 46 44C46 44 47 42 49 42C54 42 56 51 46 58Z" fill="#cf2e2e"/><path d="M74 32Q82 40 74 48M80 24Q92 40 80 56" fill="none" stroke-width="4"/>',
+    /* 14 ёлка */
+    '<rect x="44" y="78" width="12" height="14" fill="#b9742f"/><path d="M50 8L72 36H62L80 60H66L86 82H14L34 60H20L38 36H28Z" fill="#2f5d2a"/><circle cx="40" cy="68" r="4" fill="#cf2e2e"/><circle cx="62" cy="54" r="4" fill="#d9b85c"/><circle cx="50" cy="38" r="3.5" fill="#e88ba2"/>' + star(40, -4, 0.2, "#d9b85c"),
+    /* 15 хлопушка */
+    '<rect x="10" y="38" width="80" height="50" rx="3" fill="#0f4a63"/><path d="M10 40L14 22L90 12V30Z" fill="#fbf6ea"/><g stroke="#cf2e2e" stroke-width="7"><path d="M28 38L33 20M48 35L53 17M68 32L73 14"/></g>' + star(38, 50, 0.24, "#d9b85c"),
+    /* 16 коробка */
+    '<path d="M12 36L50 22L88 36V80L50 92L12 80Z" fill="#d9b85c"/><path d="M12 36L50 50L88 36L50 22Z" fill="#ecd07e"/><path d="M50 50V92" fill="none"/><path d="M38 28L62 38V56L50 50L38 46Z" fill="#fbf6ea"/>',
+    /* 17 кастрюля */
+    '<path d="M16 46H84V70Q84 88 66 88H34Q16 88 16 70Z" fill="#cf2e2e"/><path d="M4 58H16M84 58H96" stroke-width="7"/><rect x="10" y="40" width="80" height="10" rx="4" fill="#d9b85c"/><path d="M42 40Q42 26 50 26Q58 26 58 40Z" fill="#d9b85c"/><path d="M38 20Q32 12 40 6M62 20Q56 12 64 6" fill="none"/>',
+    /* 18 карандаш */
+    '<path d="M10 90H40" fill="none" stroke-width="4"/><g transform="rotate(45 50 50)"><rect x="38" y="6" width="24" height="64" fill="#d9b85c"/><path d="M38 70H62L50 94Z" fill="#f2c6b0"/><path d="M45 85H55L50 94Z" fill="#0a2f42"/><rect x="38" y="6" width="24" height="12" fill="#e88ba2"/></g>',
+    /* 19 сердце */
+    '<path d="M50 88C14 62 12 32 32 24C42 20 50 28 50 34C50 28 58 20 68 24C88 32 86 62 50 88Z" fill="#cf2e2e"/><path d="M26 40Q28 32 36 31" fill="none" stroke="#fbf6ea" stroke-width="4"/>',
+    /* 20 песочные часы */
+    '<path d="M28 14H72Q72 38 52 50Q72 62 72 86H28Q28 62 48 50Q28 38 28 14Z" fill="#fbf6ea"/><path d="M34 18H66Q64 32 50 42Q36 32 34 18Z" fill="#e88ba2" stroke="none"/><path d="M36 82H64Q62 70 50 64Q38 70 36 82Z" fill="#e88ba2" stroke="none"/><rect x="20" y="6" width="60" height="9" rx="3" fill="#d9b85c"/><rect x="20" y="85" width="60" height="9" rx="3" fill="#d9b85c"/>',
+    /* 21 луна */
+    '<path d="M64 8C34 12 18 40 26 64C34 90 66 96 88 78C62 82 46 62 52 40C54 28 60 18 64 8Z" fill="#d9b85c"/>' + star(66, 16, 0.2, "#0f4a63") + star(78, 40, 0.14, "#0f4a63"),
+    /* 22 тарелка */
+    '<circle cx="54" cy="52" r="24" fill="#fbf6ea"/><circle cx="54" cy="52" r="15" fill="none" stroke="#d9b85c" stroke-width="4"/><path d="M10 12V34M18 12V34M26 12V34M10 34Q18 44 26 34M18 40V90" fill="none" stroke="#0f4a63" stroke-width="4.5"/><path d="M88 90V12Q76 24 76 46H88Z" fill="#0f4a63"/>',
+    /* 23 бант */
+    '<use href="#bow" x="0" y="0" width="100" height="100"/>',
+    /* 24 колокольчик */
+    '<path d="M50 22C40 8 28 12 36 22Z M50 22C60 8 72 12 64 22Z" fill="#cf2e2e"/><path d="M50 14Q34 14 34 38V54Q34 64 22 74H78Q66 64 66 54V38Q66 14 50 14Z" fill="#d9b85c"/><circle cx="50" cy="84" r="8" fill="#0f4a63"/><path d="M42 40Q42 30 48 26" fill="none" stroke="#fbf6ea" stroke-width="4"/>',
+    /* 25 звезда */
+    '<path d="' + STAR + '" fill="#d9b85c"/><circle cx="50" cy="50" r="9" fill="#cf2e2e"/>'
+  ];
+})();
+
+</script>
+  <script>
+(function () {
+  "use strict";
+
+  var data = window.CALENDAR;
+  var KEY = "advent-opened-v3";
+  var TOTAL = data.days.length;
+
+  var board = document.getElementById("board");
+  var statusEl = document.getElementById("status");
+  var hintEl = document.getElementById("hint");
+  var modal = document.getElementById("modal");
+  var giftBtn = document.getElementById("gift-code");
+
+  document.getElementById("title").textContent = data.title;
+  document.getElementById("subtitle").textContent = data.subtitle;
+  document.title = data.title;
+
+  function loadOpened() {
+    try { var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : []; }
+    catch (e) { return []; }
+  }
+  function saveOpened(l) {
+    try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {}
+  }
+  var opened = loadOpened();
+
+  /* ---------- цвета ---------- */
+  var C = {
+    T: "#0f4a63", K: "#0a2f42", P: "#e88ba2", R: "#cf2e2e",
+    G: "#2f5d2a", Y: "#d9b85c", W: "#fbf6ea", U: "#5a3a55"
+  };
+
+  /* ---------- картинки (рисуются здесь, без файлов) ---------- */
+  var sunRays = "";
+  for (var i = 0; i < 12; i++) {
+    var a = i * Math.PI / 6, pt = function (r, d) {
+      return (50 + r * Math.cos(a + d)).toFixed(1) + " " + (50 + r * Math.sin(a + d)).toFixed(1);
+    };
+    sunRays += "M" + pt(27, -0.17) + "L" + pt(49, 0) + "L" + pt(27, 0.17) + "Z";
+  }
+  var SYMBOLS =
+    '<symbol id="sp" viewBox="0 0 100 100"><path d="M50 4C54 34 66 46 96 50C66 54 54 66 50 96C46 66 34 54 4 50C34 46 46 34 50 4Z" fill="#fff"/></symbol>' +
+    '<symbol id="st" viewBox="0 0 100 100"><path d="M50 3L60 32 85 15 68 40 97 50 68 60 85 85 60 68 50 97 40 68 15 85 32 60 3 50 32 40 15 15 40 32Z" fill="#d9b85c" stroke="#fbf6ea" stroke-width="3" stroke-linejoin="round"/></symbol>' +
+    '<symbol id="sun" viewBox="0 0 100 100"><path d="' + sunRays + '" fill="#d9b85c" stroke="#fbf6ea" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="50" r="24" fill="#d9b85c" stroke="#fbf6ea" stroke-width="3"/><circle cx="50" cy="50" r="15" fill="none" stroke="#b98f33" stroke-width="3"/></symbol>' +
+    '<symbol id="holly" viewBox="0 0 100 100"><g fill="#2f5d2a" stroke="#fbf6ea" stroke-width="3"><ellipse cx="32" cy="42" rx="30" ry="13" transform="rotate(-30 32 42)"/><ellipse cx="68" cy="42" rx="30" ry="13" transform="rotate(30 68 42)"/></g><g fill="#cf2e2e" stroke="#fbf6ea" stroke-width="3"><circle cx="42" cy="68" r="9"/><circle cx="58" cy="68" r="9"/><circle cx="50" cy="56" r="9"/></g></symbol>' +
+    '<symbol id="mistle" viewBox="0 0 100 100"><path d="M8 90Q45 60 92 18" stroke="#2f5d2a" stroke-width="5" fill="none"/><g fill="#2f5d2a" stroke="#fbf6ea" stroke-width="2"><ellipse cx="30" cy="62" rx="16" ry="7" transform="rotate(-50 30 62)"/><ellipse cx="46" cy="70" rx="16" ry="7" transform="rotate(10 46 70)"/><ellipse cx="60" cy="42" rx="16" ry="7" transform="rotate(-70 60 42)"/><ellipse cx="74" cy="48" rx="16" ry="7" transform="rotate(5 74 48)"/></g><g fill="#fff" stroke="#0a2f42" stroke-width="2"><circle cx="38" cy="52" r="5"/><circle cx="56" cy="58" r="5"/><circle cx="68" cy="34" r="5"/></g></symbol>' +
+    '<symbol id="nut" viewBox="0 0 60 100"><rect x="15" y="35" width="7" height="18" rx="3.5" fill="#fff" stroke="#0a2f42" stroke-width="1"/><rect x="38" y="35" width="7" height="18" rx="3.5" fill="#fff" stroke="#0a2f42" stroke-width="1"/><rect x="17" y="8" width="26" height="27" rx="2" fill="#cf2e2e"/><rect x="17" y="28" width="26" height="5" fill="#d9b85c"/><circle cx="30" cy="5" r="4" fill="#d9b85c"/><path d="M30 13l3.5 5.5-3.5 5.5-3.5-5.5z" fill="#d9b85c"/><rect x="20" y="35" width="20" height="17" rx="3" fill="#f2c6b0"/><circle cx="25.5" cy="41" r="1.8" fill="#222"/><circle cx="34.5" cy="41" r="1.8" fill="#222"/><path d="M22.5 38l5.5 1.2M37.5 38l-5.5 1.2" stroke="#222" stroke-width="1.5"/><circle cx="23.5" cy="46" r="2.5" fill="#e88ba2"/><circle cx="36.5" cy="46" r="2.5" fill="#e88ba2"/><circle cx="30" cy="44" r="2" fill="#e0907a"/><path d="M30 46C24 43 18 47 21 50.5C25 49 28 49.5 30 48.5C32 49.5 35 49 39 50.5C42 47 36 43 30 46Z" fill="#fff" stroke="#0a2f42" stroke-width="1"/><rect x="21" y="52" width="18" height="7" rx="2" fill="#e8b49b"/><path d="M22 55.5h16" stroke="#222" stroke-width="1.5"/><rect x="21" y="59" width="18" height="3.5" fill="#d9b85c"/><path d="M9 68Q9 62.5 18 62.5H42Q51 62.5 51 68V90H9Z" fill="#0f4a63"/><rect x="3" y="65" width="9" height="26" rx="4.5" fill="#0f4a63" stroke="#fbf6ea" stroke-width="1"/><rect x="48" y="65" width="9" height="26" rx="4.5" fill="#0f4a63" stroke="#fbf6ea" stroke-width="1"/><rect x="3" y="85" width="9" height="4" fill="#d9b85c"/><rect x="48" y="85" width="9" height="4" fill="#d9b85c"/><circle cx="7.5" cy="92" r="3.8" fill="#fff"/><circle cx="52.5" cy="92" r="3.8" fill="#fff"/><rect x="4" y="60.5" width="12" height="5.5" rx="2.5" fill="#d9b85c"/><rect x="44" y="60.5" width="12" height="5.5" rx="2.5" fill="#d9b85c"/><path d="M16 63L44 88M44 63L16 88" stroke="#fbf6ea" stroke-width="2.5"/><g fill="#d9b85c"><circle cx="30" cy="69" r="1.9"/><circle cx="30" cy="75" r="1.9"/><circle cx="30" cy="81" r="1.9"/></g><rect x="9" y="85" width="42" height="5" fill="#111"/><rect x="26" y="84" width="8" height="7" fill="#d9b85c"/><rect x="13" y="90" width="15" height="7" fill="#fbf6ea"/><rect x="32" y="90" width="15" height="7" fill="#fbf6ea"/><rect x="11" y="95" width="18" height="5" rx="1.5" fill="#111"/><rect x="31" y="95" width="18" height="5" rx="1.5" fill="#111"/></symbol>' +
+    '<symbol id="pear" viewBox="0 0 100 100"><path d="M52 12C74 24 62 40 78 58C94 78 76 96 50 96C24 96 6 78 22 58C38 40 28 24 52 12Z" fill="#fbf6ea" stroke="#d9b85c" stroke-width="4"/><path d="M50 36C60 46 58 54 68 66C76 78 66 86 50 86C34 86 24 78 32 66C42 54 40 46 50 36Z" fill="#fff"/><ellipse cx="50" cy="66" rx="3" ry="6" fill="#222"/><path d="M54 14Q72 2 90 10Q78 26 54 14Z" fill="#2f5d2a"/></symbol>' +
+    '<symbol id="fig" viewBox="0 0 100 100"><path d="M50 8C74 30 94 52 84 76C76 96 24 96 16 76C6 52 26 30 50 8Z" fill="#fbf6ea"/><path d="M50 30C68 48 80 62 74 76C68 88 32 88 26 76C20 62 32 48 50 30Z" fill="#8c2f5a"/><g fill="#e88ba2"><circle cx="42" cy="66" r="2.5"/><circle cx="56" cy="62" r="2.5"/><circle cx="50" cy="74" r="2.5"/><circle cx="62" cy="72" r="2.5"/><circle cx="38" cy="74" r="2.5"/></g><path d="M50 8Q20 0 8 24Q34 34 50 8Z" fill="#2f5d2a" stroke="#fbf6ea" stroke-width="2"/></symbol>' +
+    '<symbol id="dove" viewBox="0 0 100 100"><g stroke="#0a2f42" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M52 50C44 28 54 12 72 4C74 22 70 40 64 52Z" fill="#dbe6ef"/><path d="M30 62L4 76L9 63L1 56L32 54Z" fill="#fff"/><ellipse cx="52" cy="60" rx="30" ry="15" transform="rotate(-10 52 60)" fill="#fff"/><circle cx="78" cy="44" r="11" fill="#fff"/><path d="M88 41L99 46L88 50Z" fill="#d9b85c"/><path d="M40 56C32 34 40 20 56 12C60 30 62 46 62 62Z" fill="#fff"/><path d="M46 52L50 30M54 54L56 34" fill="none" stroke-width="1.8"/></g><circle cx="80" cy="42" r="2" fill="#0a2f42"/><path d="M96 47Q99 62 90 79" stroke="#2f5d2a" stroke-width="3" fill="none"/><g fill="#2f5d2a"><ellipse cx="94" cy="58" rx="5" ry="2.5" transform="rotate(60 94 58)"/><ellipse cx="94" cy="68" rx="5" ry="2.5" transform="rotate(-40 94 68)"/><ellipse cx="89" cy="77" rx="5" ry="2.5" transform="rotate(50 89 77)"/></g></symbol>' +
+    '<symbol id="bow" viewBox="0 0 100 100"><g fill="#cf2e2e" stroke="#0f4a63" stroke-width="4"><path d="M50 42C32 14 4 18 6 44C8 66 32 66 50 50Z"/><path d="M50 42C68 14 96 18 94 44C92 66 68 66 50 50Z"/></g><path d="M44 54L28 96L44 86L50 98L56 86L72 96L56 54Z" fill="#0f4a63"/><circle cx="50" cy="46" r="11" fill="#0f4a63"/><circle cx="50" cy="46" r="4" fill="#fbf6ea"/></symbol>' +
+    '<symbol id="horn" viewBox="0 0 100 100"><g fill="none" stroke="#d9b85c" stroke-width="8"><circle cx="36" cy="46" r="26"/><circle cx="36" cy="46" r="12"/></g><path d="M58 62Q86 54 96 18L98 84Q78 98 58 80Z" fill="#d9b85c" stroke="#fbf6ea" stroke-width="3"/></symbol>';
+
+  document.body.insertAdjacentHTML("afterbegin",
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + SYMBOLS + "</svg>");
+
+  /* ---------- плитки ----------
+     [день, колонка, строка, ширина, высота, узор, цвет1, цвет2, где число, цвет числа, картинки]
+     картинка: [имя, x, y, размер] в клетках плитки */
+  var TILES = [
+    [1, 5, 4, 1, 1, "solid", "P", "", "c", "R", [["sun", .5, .5, 1.05]]],
+    [2, 1, 5, 1, 1, "solid", "Y", "", "br", "R", [["mistle", .5, .5, 1]]],
+    [3, 4, 8, 1, 1, "solid", "W", "", "br", "T", [["holly", .5, .45, .95]]],
+    [4, 3, 7, 1, 2, "stripes", "R", "W", "br", "W", [["nut", .5, 1.05, 1.6]]],
+    [5, 2, 1, 1, 1, "solid", "R", "", "tl", "T", [["holly", .62, .56, .75]]],
+    [6, 5, 3, 1, 1, "rays", "R", "P", "c", "W", []],
+    [7, 3, 1, 1, 2, "stripes", "W", "P", "tr", "T", [["nut", .5, 1.1, 1.6]]],
+    [8, 4, 6, 1, 1, "sq", "G", "R", "c", "W", []],
+    [9, 5, 7, 1, 1, "argyle", "T", "K", "c", "W", []],
+    [10, 5, 5, 2, 2, "solid", "G", "", "br", "W", [["nut", .4, 1.05, 1.7], ["nut", 1, 1, 1.8], ["nut", 1.6, 1.05, 1.7]]],
+    [11, 4, 7, 1, 1, "solid", "R", "", "br", "W", [["st", .4, .42, .85]]],
+    [12, 2, 5, 2, 1, "solid", "R", "", "tr", "T", [["dove", .6, .55, 1.1]]],
+    [13, 6, 7, 1, 2, "stripes", "G", "P", "tr", "P", [["pear", .5, 1.3, 1.4]]],
+    [14, 1, 2, 2, 1, "waves", "T", "K", "c", "W", []],
+    [15, 5, 8, 1, 1, "scales", "P", "R", "c", "T", []],
+    [16, 4, 5, 1, 1, "zig", "P", "W", "c", "T", []],
+    [17, 6, 3, 1, 1, "solid", "P", "", "br", "R", [["mistle", .5, .45, 1]]],
+    [18, 6, 1, 1, 2, "solid", "R", "", "tl", "G", [["fig", .5, 1.4, 1.2]]],
+    [19, 1, 1, 1, 1, "argyle", "R", "G", "c", "W", []],
+    [20, 4, 1, 2, 2, "solid", "P", "", "tr", "R", [["horn", .75, 1.1, 1.7], ["sp", .25, .3, .3], ["sp", 1.7, 1.6, .25]]],
+    [21, 6, 4, 1, 1, "dots", "U", "", "c", "P", [["sp", .25, .25, .3], ["sp", .75, .8, .25]]],
+    [22, 3, 6, 1, 1, "rays", "T", "R", "c", "W", []],
+    [23, 1, 3, 2, 2, "solid", "P", "", "br", "R", [["bow", 1, .7, 1.6], ["sp", .3, 1.4, .3], ["sp", 1.7, 1.5, .25]]],
+    [24, 1, 6, 2, 3, "solid", "P", "", "br", "R", [["nut", .55, 1.8, 2.1], ["dove", 1.4, 1, .9], ["sp", .3, .5, .3], ["sp", 1.7, .4, .3]]],
+    [25, 3, 3, 2, 2, "solid", "G", "", "tr", "T", [["st", .8, 1.05, 1.5], ["sp", 1.6, 1.6, .35], ["sp", .3, .4, .3]]]
+  ];
+  var ANCHOR = { c: "center", tl: "start start", tr: "start end", br: "end end" };
+
+  function useTag(m) {
+    var s = m[3] * 100, w = m[0] === "nut" ? s * 0.6 : s;
+    return '<use href="#' + m[0] + '" x="' + (m[1] * 100 - w / 2).toFixed(0) + '" y="' + (m[2] * 100 - s / 2).toFixed(0) +
+      '" width="' + w.toFixed(0) + '" height="' + s.toFixed(0) + '"/>';
+  }
+
+  var tiles = {};
+  TILES.slice().sort(function (a, b) { return a[2] - b[2] || a[1] - b[1]; }).forEach(function (t) {
+    var n = t[0], b = document.createElement("button");
+    b.type = "button";
+    b.className = "tile p-" + t[5];
+    b.setAttribute("data-day", n);
+    b.style.cssText = "grid-column:" + t[1] + "/span " + t[3] + ";grid-row:" + t[2] + "/span " + t[4] +
+      ";--c1:" + C[t[6]] + ";--c2:" + (C[t[7]] || "transparent") + ";--nf:" + C[t[9]] +
+      ";--ns:" + (t[9] === "W" ? C.K : "#fff") + ";place-items:" + ANCHOR[t[8]];
+    b.innerHTML = '<svg class="art" viewBox="0 0 ' + t[3] * 100 + " " + t[4] * 100 + '" aria-hidden="true">' +
+      t[10].map(useTag).join("") + '</svg><span class="num" aria-hidden="true">' + n + "</span>";
+    board.appendChild(b);
+    tiles[n] = b;
+  });
+
+  /* ---------- состояние ---------- */
+  function refresh() {
+    var count = 0;
+    for (var n = 1; n <= TOTAL; n++) {
+      var open = opened.indexOf(n) !== -1;
+      if (open) count++;
+      tiles[n].classList.toggle("opened", open);
+      tiles[n].setAttribute("aria-label", "Окно " + n + (open ? ", открыто: " + data.days[n - 1].title : ", можно открыть"));
+    }
+    statusEl.textContent = count
+      ? "Открыто окон: " + count + " из " + TOTAL
+      : "Все " + TOTAL + " окон ждут тебя. Открывай в любом порядке";
+  }
+
+  var hintTimer;
+  function showHint(text) {
+    hintEl.textContent = text;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () { hintEl.textContent = ""; }, 3500);
+  }
+
+  function openDay(n) {
+    var day = data.days[n - 1], gift = document.getElementById("modal-gift");
+    var emojiBox = document.getElementById("modal-emoji");
+    if (window.ICONS && window.ICONS[n - 1]) {
+      emojiBox.innerHTML = '<svg class="icon" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#0a2f42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' + window.ICONS[n - 1] + "</g></svg>";
+    } else {
+      emojiBox.textContent = day.emoji;
+    }
+    document.getElementById("modal-title").textContent = day.title;
+    document.getElementById("modal-text").textContent = day.text;
+    document.getElementById("modal-num").textContent = n;
+    // карточка берёт узор и цвета плитки, на которую нажали
+    var card = document.getElementById("card"), tile = tiles[n];
+    card.className = "card " + (tile.className.match(/p-\w+/) || [""])[0];
+    ["--c1", "--c2", "--nf", "--ns"].forEach(function (v) {
+      card.style.setProperty(v, tile.style.getPropertyValue(v));
+    });
+    if (day.gift) {
+      gift.hidden = false;
+      document.getElementById("gift-desc").textContent = day.gift.shop + ": " + day.gift.desc;
+      giftBtn.textContent = day.gift.code;
+      giftBtn.dataset.code = day.gift.code;
+    } else {
+      gift.hidden = true;
+    }
+    if (opened.indexOf(n) === -1) { opened.push(n); saveOpened(opened); }
+    if (typeof modal.showModal === "function") modal.showModal();
+    else modal.setAttribute("open", "");
+    refresh();
+  }
+
+  board.addEventListener("click", function (e) {
+    var t = e.target.closest(".tile");
+    if (t) openDay(Number(t.getAttribute("data-day")));
+  });
+
+  function closeModal() {
+    if (typeof modal.close === "function") modal.close();
+    else modal.removeAttribute("open");
+  }
+  document.getElementById("modal-close").addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+
+  giftBtn.addEventListener("click", function () {
+    var code = giftBtn.dataset.code;
+    try {
+      navigator.clipboard.writeText(code).then(function () {
+        giftBtn.textContent = "Скопировано ✓";
+        setTimeout(function () { giftBtn.textContent = code; }, 1500);
+      }, function () {});
+    } catch (e) {}
+  });
+
+  document.getElementById("open-all").addEventListener("click", function () {
+    opened = [];
+    for (var n = 1; n <= TOTAL; n++) opened.push(n);
+    saveOpened(opened); refresh(); showHint("Все окна открыты.");
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    opened = []; saveOpened(opened); refresh(); showHint("Все окна снова закрыты.");
+  });
+
+  refresh();
+})();
+
+</script>
+</body>
+</html>
